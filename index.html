@@ -108,7 +108,8 @@ h1,h2,.it b,.rwc b,.btn,.tabs button,.buy,#banner b{white-space:nowrap;overflow:
 .it small{display:block;font-size:13px;color:#5a5648;line-height:1.25}
 .bs{display:flex;flex-direction:row;gap:6px;align-items:center;flex-wrap:nowrap}
 #tabBody .sec{margin:16px 0 2px;font-size:20px;scroll-margin-top:64px}#tabBody .sec:first-child{margin-top:6px}
-#shop .tabs{position:sticky;top:0;z-index:2;background:var(--card);padding:4px 0}
+#shop .tabs{position:sticky;top:0;z-index:2;background:var(--card);padding:4px 0;gap:5px;justify-content:flex-start;flex-wrap:wrap}
+#shop .tabs button{flex:0 0 auto!important;min-height:30px;font-size:13px;padding:0 11px;border-width:2px;border-radius:9px;box-shadow:0 2px 0 var(--ink)}
 .buy{min-width:92px;min-height:44px;border:2.5px solid var(--ink);border-radius:12px;background:var(--gold);font-weight:800;box-shadow:0 3px 0 var(--ink);padding:0 10px;font-size:15px}
 .buy.eq{background:var(--ok);color:#fff}
 .buy.try{background:var(--sky);font-size:13px;min-height:36px}
@@ -191,7 +192,7 @@ h1,h2,.it b,.rwc b,.btn,.tabs button,.buy,#banner b{white-space:nowrap;overflow:
   <p class="hint" id="nxt"></p>
   <button class="btn go" id="goB">Siguiente oleada</button>
   <button class="btn" id="menuB2">Guardar y salir al menú</button>
-</div><div class="cB">  <div class="tabs"><button data-tab="ups">Torre</button><button data-tab="cas">Castillo</button><button data-tab="arms" class="on">Armas</button><button data-tab="traps">Trampas</button><button data-tab="abil">Apoyos</button></div>
+</div><div class="cB">  <div class="tabs"><button data-tab="cas">Castillo</button><button data-tab="arms" class="on">Armas</button><button data-tab="traps">Trampas</button><button data-tab="abil">Apoyos</button></div>
   <div id="tabBody"></div>
 </div>
 </div></section>
@@ -1663,10 +1664,10 @@ function updAd(){const b=$('adB');b.hidden=$('adM').hidden=!!G.prep;b.disabled=G
 function row(icon,name,desc,btns){return`<div class="it">${icon}<div><b>${name}</b><small>${desc}</small></div><div class="bs">${btns}</div></div>`}
 function renderShop(){
  $('shP').innerHTML=medH(S.pts);
- const TOK={ups:unl('rep'),arms:true,traps:unl('mine'),abil:unl('cannon'),cas:unl('castle')};if(!TOK[G.tab])G.tab='arms';
+ const TOK={ups:unl('rep'),arms:true,traps:unl('mine'),abil:unl('cannon'),cas:unl('castle')||unl('rep')};if(!TOK[G.tab]||G.tab==='ups')G.tab='arms';
  for(const b of document.querySelectorAll('#shop .tabs button')){b.hidden=!TOK[b.dataset.tab];b.classList.toggle('on',b.dataset.tab===G.tab)}
  const ic=x=>`<svg viewBox="0 0 24 24" style="width:34px;height:34px">${x}</svg>`,nxt=(L,f)=>{const n=L.find(x=>!unl(x.id));return n?row(ic(LOCK),f(n),'Se desbloquea en la oleada '+UNL[n.id]+'.',''):''};
- let H='';const SEC={ups:'Torre',cas:'Castillo',arms:'Armas',traps:'Trampas',abil:'Apoyos'};
+ let H='',pre='';const SEC={ups:'Torre',cas:'Castillo',arms:'Armas',traps:'Trampas',abil:'Apoyos'};
  for(const tab of['ups','cas','arms','traps','abil']){if(!TOK[tab])continue;let h='';
  if(tab==='ups'){
   const ico={dmg:'<path d="M12 2l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#ff4f2e" stroke="#17171c" stroke-width="1.5"/>',
@@ -1701,6 +1702,7 @@ function renderShop(){
    `<button class="buy try" data-crate="1" ${G.crateAd?'disabled':''}>${G.crateAd?'Recogida':playSvg+' Gratis'}</button>`)+
    ``;
  }
+ if(tab==='ups'){pre=h;continue}if(tab==='cas')h=pre+h;
  H+=`<h3 class="sec" id="sec-${tab}">${SEC[tab]}</h3>`+h}
  $('tabBody').innerHTML=H;requestAnimationFrame(()=>{fitAll($('shop'));secSpy();const sc=shopScroller();if(sc)sc.dispatchEvent(new Event('scroll'));else{const f=document.querySelector('#tabBody .sec');if(f)for(const x of document.querySelectorAll('#shop .tabs button'))x.classList.toggle('on',x.dataset.tab===f.id.slice(4))}});
  const ns=SCENES[sceneOf(S.wave)];
