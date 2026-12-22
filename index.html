@@ -31,6 +31,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #weps{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;align-items:flex-end;gap:10px;padding:0 8px calc(10px + env(safe-area-inset-bottom));pointer-events:none;visibility:hidden}
 #wl,#tl{display:flex;gap:6px;pointer-events:auto;padding-top:8px}
 #wl{overflow-x:auto;scrollbar-width:none;padding-inline:2px 4px}
+#weps button kbd,#abl button kbd{display:none}
+body.kb #weps button kbd,body.kb #abl button kbd{display:block;position:absolute;top:-8px;left:-6px;min-width:17px;height:17px;padding:0 3px;border-radius:5px;background:var(--ink);color:#fff;font:800 11px/17px system-ui,sans-serif;text-align:center}
 #weps button,#abl button{touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #wl::-webkit-scrollbar{display:none}
 .btn svg{flex:none}
@@ -1343,7 +1345,7 @@ function drawAbil(g){
 }
 function renderAbl(){
  if(!S||!G)return;
- $('abl').innerHTML=ABIL.filter(a=>S.ab[a.id]>0).map(a=>`<button data-a="${a.id}" class="${G.aimAb===a.id?'on':''}" aria-label="${a.name}: ${S.ab[a.id]}"><svg viewBox="0 0 24 24" aria-hidden="true">${a.svg}</svg><small>${S.ab[a.id]}</small><i></i></button>`).join('');
+ $('abl').innerHTML=ABIL.filter(a=>S.ab[a.id]>0).map((a,j)=>`<button data-a="${a.id}" class="${G.aimAb===a.id?'on':''}" aria-label="${a.name}: ${S.ab[a.id]}"><svg viewBox="0 0 24 24" aria-hidden="true">${a.svg}</svg><small>${S.ab[a.id]}</small><i></i><kbd>${'QWER'[j]||''}</kbd></button>`).join('');
  last.cd={};
 }
 function updAbCd(){
@@ -1632,7 +1634,7 @@ const tsvg=t=>`<svg viewBox="0 0 24 24" aria-hidden="true">${t.svg}</svg>`;
 function renderWeps(){
  const ws=WEAPONS.filter(w=>has(w.id));
  $('wl').innerHTML=ws.map((w,i)=>`<button data-w="${w.id}" class="${S.wep===w.id&&!G.place?'on':''}${S.trial===w.id?' tr':''}" aria-label="${w.name}">${wsvg(w)}<small>${S.trial===w.id?'prueba':i<10?(i+1)%10:''}</small></button>`).join('');
- $('tl').innerHTML=TRAPS.filter(t=>S.inv[t.id]>0).map(t=>`<button data-t="${t.id}" class="${G.place===t.id?'on':''}" aria-label="${t.name}: ${S.inv[t.id]}">${tsvg(t)}<small>${S.inv[t.id]}</small></button>`).join('');
+ $('tl').innerHTML=TRAPS.filter(t=>S.inv[t.id]>0).map((t,j)=>`<button data-t="${t.id}" class="${G.place===t.id?'on':''}" aria-label="${t.name}: ${S.inv[t.id]}">${tsvg(t)}<small>${S.inv[t.id]}</small><kbd>${KEYS[ws.length+j]||''}</kbd></button>`).join('');
  const on=$('wl').querySelector('.on');if(on)on.scrollIntoView({inline:'nearest',block:'nearest'});
 }
 $('weps').addEventListener('pointerdown',e=>{
@@ -1757,14 +1759,18 @@ cv.addEventListener('pointerdown',e=>{
  ptrs.set(e.pointerId,p);lastP=p;const o=origin();G.aim=Math.atan2(p.y-o.y,p.x-o.x);
  try{cv.setPointerCapture(e.pointerId)}catch(_){}
 });
-cv.addEventListener('pointermove',e=>{if(ptrs.has(e.pointerId)){const p=toWorld(e);ptrs.set(e.pointerId,p);lastP=p}});
+cv.addEventListener('pointermove',e=>{if(G&&e.pointerType==='mouse'){G.hover=toWorld(e);document.body.classList.add('kb')}if(ptrs.has(e.pointerId)){const p=toWorld(e);ptrs.set(e.pointerId,p);lastP=p}});
 const up=e=>{ptrs.delete(e.pointerId);lastP=ptrs.size?[...ptrs.values()].pop():null};
-cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('pointerup',up);cv.addEventListener('pointerleave',()=>{if(G)G.hover=null});cv.addEventListener('pointercancel',up);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('keydown',e=>{if(!G||!S)return;
- if(G.phase==='play'){const ws=WEAPONS.filter(w=>has(w.id)),i=e.key==='0'?9:+e.key-1;if(i>=0&&i<ws.length){S.wep=ws[i].id;G.place=null;renderWeps()}
-  const ai='qwer'.indexOf(e.key);if(ai>=0)tapAb(ABIL[ai].id);
+addEventListener('keydown',e=>{document.body.classList.add('kb');if(!G||!S)return;
+ if(G.phase==='play'){const ws=WEAPONS.filter(w=>has(w.id)),i=KEYS.indexOf(e.key);if(i>=0&&i<ws.length){S.wep=ws[i].id;G.place=null;renderWeps()}
+  const k=e.key.toLowerCase(),tr=TRAPS.filter(t=>S.inv[t.id]>0),ti=KEYS.indexOf(k)-ws.length;
+  if(ti>=0&&ti<tr.length){const id=tr[ti].id;if(G.hover){placeTrap(id,G.hover.x);renderWeps()}else{G.place=G.place===id?null:id;G.aimAb=null;renderWeps();renderAbl();if(G.place)banner('Toca el suelo','')}}
+  const ab=ABIL.filter(a=>S.ab[a.id]>0),ai='qwer'.indexOf(k);
+  if(ai>=0&&ai<ab.length){const a=ab[ai];if(G.hover&&a.tgt){if(G.abCd[a.id]>0)banner('Recargando',`Espera ${Math.ceil(G.abCd[a.id])} s`);else{G.aimAb=null;useAb(a.id,G.hover);renderAbl()}}else tapAb(a.id)}
   if(e.key==='Escape'||e.key==='p')pause()}else if(G.phase==='pause'&&(e.key==='Escape'||e.key==='p'))resume()});
+const KEYS='1234567890';
 function pause(){if(G.phase!=='play')return;G.phase='pause';ptrs.clear();lastP=null;show('pause');Ads.play(false)}
 function resume(){G.phase='play';show(null);Ads.play(true)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&G.phase==='play')pause()});
