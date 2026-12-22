@@ -292,7 +292,7 @@ const WEAPONS=[
   svg:'<rect x="3" y="7" width="34" height="9" rx="2" fill="currentColor"/><path d="M37 5L46 11.5L37 18Z" fill="currentColor"/><rect x="14" y="16" width="5" height="6" fill="currentColor"/>'},
  {id:'tesla',name:'Bobina Tesla',cost:2200,dmg:3.5,cd:.5,auto:0,mode:'chain',r:0,desc:'El rayo salta entre enemigos.',
   svg:'<rect x="10" y="20" width="22" height="3" fill="currentColor"/><path d="M14 18L28 16L14 13L28 10L14 8" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="21" cy="4" r="3.5" fill="currentColor"/><path d="M27 4L36 2L32 7L42 6" fill="none" stroke="currentColor" stroke-width="1.8"/>'},
- {id:'minigun',name:'Minigun',cost:2600,dmg:.9,cd:.035,auto:1,mode:'single',r:0,tr:'b',spin:1,desc:'Lluvia de balas.',
+ {id:'minigun',name:'Gatling',cost:2600,dmg:.9,cd:.035,auto:1,mode:'single',r:0,tr:'b',spin:1,desc:'Sobre trípode: lluvia de balas.',
   svg:'<path d="M14 6H46V8H14ZM14 11H46V13H14ZM14 16H46V18H14Z" fill="currentColor"/><rect x="3" y="5" width="13" height="14" rx="3" fill="currentColor"/>'},
  {id:'laser',name:'Láser',cost:3200,dmg:.7,cd:.05,auto:1,mode:'pierce',r:0,tr:'l',desc:'Atraviesa todo, hasta escudos.',
   svg:'<rect x="4" y="8" width="26" height="8" rx="3" fill="currentColor"/><rect x="30" y="10" width="7" height="4" fill="currentColor"/><path d="M38 12H47" stroke="currentColor" stroke-width="2.5" stroke-dasharray="3 2"/>'},
@@ -379,7 +379,7 @@ const PKEY='torre-en-pie-perfil-v2';
 const UNL={rep:2,wupg:2,pistol:3,mine:4,crates:5,cannon:6,shotgun:7,castle:8,wall:8,archer:9,chest:10,cp:11,crossbow:12,spikes:13,strike:14,smg:15,daily:15,oil:16,tar:17,mason:18,grenade:19,hard:20,
  barrel:21,moat:22,sniper:23,firewall:25,dog:26,flame:27,turret:29,freeze:31,catapult:32,freezeall:33,rocket:35,bell:36,thorn:38,tesla:39,night:40,flag:41,minigun:43,laser:47,endless:51};
 const unl=k=>!(k in UNL)||(P.reach|0)>=UNL[k];
-const NEWSX={rep:['Reparar torre','Recupera vida entre oleadas.'],wupg:['Mejorar armas','Cada nivel da más daño y cadencia. Es para siempre.'],crates:['Cajas','Caen del cielo. Dispárales para abrirlas.'],
+const NEWSX={rep:['Reparar torre','Recupera vida entre oleadas.'],wupg:['Mejorar armas','Cada nivel da más daño y cadencia. Es para siempre.'],crates:['Cajas','Caen del cielo. Acierta un disparo en la caja para abrirla.'],
  castle:['Castillo','Compra defensas que atacan solas.'],chest:['Cofre del jefe','Tras cada jefe eliges un premio.'],cp:['Punto de control','Ya puedes empezar desde la oleada 11.'],
  daily:['Desafío diario','Reglas distintas cada día.'],hard:['Difícil','Más enemigos y más monedas.'],night:['Pesadilla','La dificultad máxima.'],taller:['Taller','Mejoras para siempre y sombreros.'],
  endless:['Modo infinito','Oleadas sin fin, cada vez más duras.']};
@@ -795,11 +795,15 @@ function updateCastle(dt){
   if(Math.random()<dt*2)G.fx.push({k:'puff',x:TX+(Math.random()-.5)*TW,y:GY-Math.random()*TH,vx:0,vy:-30,r:5,t:.6,l:.6,c:'rgba(110,225,120,.85)'})}
  if(C.oil)for(const k of[0,1])if(Math.random()<dt*1.5){const sd=k?1:-1;G.fx.push({k:'puff',x:TX+sd*(TW/2+14),y:GY-TH+4,vx:0,vy:-25,r:4,t:.8,l:.8,c:'rgba(230,230,230,.6)'})}
  if(C.archer){const n=C.archer>=2?2:1,cd=2.2*.8**(C.archer-1);
-  for(let i=0;i<n;i++){T.a[i]-=dt;if(T.a[i]>0)continue;
+  T.ang=T.ang||[0,0];T.rel=T.rel||[0,0];T.cdm=T.cdm||[cd,cd];
+  for(let i=0;i<n;i++){T.a[i]-=dt;T.rel[i]=Math.max(0,T.rel[i]-dt);
    const sd=n===2?(i?1:-1):-1;let best=null,bd=1e9;
    for(const e of live){const dx=e.x-TX;let q=Math.abs(dx);if(n===2&&Math.sign(dx)!==sd)q+=W;if(q<bd){bd=q;best=e}}
+   if(best){const o=archerPos(sd),ta=Math.atan2(ecy(best)-o.y,best.x-o.x);let d=ta-T.ang[i];d=Math.atan2(Math.sin(d),Math.cos(d));T.ang[i]+=d*Math.min(1,dt*8)}
+   T.tgt=T.tgt||[0,0];T.tgt[i]=best?1:0;
+   if(T.a[i]>0)continue;
    if(!best){T.a[i]=.3;continue}
-   T.a[i]=cd*(.85+Math.random()*.3);
+   T.a[i]=cd*(.85+Math.random()*.3);T.cdm[i]=T.a[i];T.rel[i]=.22;
    const o=archerPos(sd);G.tr.push({x1:o.x,y1:o.y,x2:best.x,y2:ecy(best),t:.16,l:.16,k:'a'});
    damage(best,.7*wm()*(1+.15*(C.archer-1)),true);shotSnd('bow')}}
  if(C.oil){const cd=[0,10,8,6][C.oil];
@@ -859,11 +863,27 @@ function drawCastle(g,s){
   for(let i=0;i<n;i++){const sd=n===2?(i?1:-1):-1,o=archerPos(sd),px=o.x,py=GY-TH*.5;
    g.fillStyle='#8b5a2b';g.lineWidth=2;g.beginPath();g.rect(Math.min(TX+sd*TW/2,TX+sd*(TW/2+28)),py,28,6);g.fill();g.stroke();
    ln(g,TX+sd*TW/2,py+22,TX+sd*(TW/2+22),py+6);
-   g.strokeStyle=s.ink;g.fillStyle=s.ink;g.lineWidth=2.6;
-   ln(g,px,py-12,px-4,py);ln(g,px,py-12,px+4,py);ln(g,px,py-12,px,py-24);g.beginPath();g.arc(px,py-29,5,0,7);g.fill();
-   ln(g,px,py-21,px+sd*8,py-21);
-   g.fillStyle='#2fb35b';g.beginPath();g.arc(px,py-31,5.5,Math.PI,0);g.fill();
-   const a0=sd>0?0:Math.PI;g.strokeStyle='#8b5a2b';g.lineWidth=2;g.beginPath();g.arc(px+sd*3,py-21,9,a0-1.3,a0+1.3);g.stroke();g.strokeStyle='#17171c'}}
+   const T2=G.cT||{},tt=G.t+i*1.7,has=T2.tgt&&T2.tgt[i];
+   let ang=T2.ang&&has?T2.ang[i]:(sd>0?0:Math.PI)+sd*.35;
+   const left=T2.a?T2.a[i]:1,cdm=T2.cdm?T2.cdm[i]:2,rel=T2.rel?T2.rel[i]:0;
+   const draw=has?Math.max(0,Math.min(1,1-(left-.05)/Math.min(.7,cdm*.5))):0;
+   const bob=Math.sin(tt*2.2)*1.2,shuf=has?0:Math.sin(tt*.9)*2.5,rk=rel>0?rel/.22:0;
+   const bx=px+shuf-Math.cos(ang)*rk*3,hipY=py-12+bob*.3,shY=py-23+bob;
+   g.strokeStyle=s.ink;g.fillStyle=s.ink;g.lineWidth=2.6;g.lineCap='round';
+   const st=has?0:Math.sin(tt*1.8);
+   ln(g,bx,hipY,bx-4-st*2,py);ln(g,bx,hipY,bx+4+st*2,py);
+   const lean=Math.cos(ang)*2;ln(g,bx,hipY,bx+lean,shY);
+   const hx=bx+lean+Math.cos(ang)*1.5,hy=shY-6;g.beginPath();g.arc(hx,hy,5,0,7);g.fill();
+   g.fillStyle='#2fb35b';g.beginPath();g.arc(hx,hy-2,5.5,Math.PI,0);g.fill();g.beginPath();g.ellipse(hx+Math.cos(ang)*5,hy-2,4,1.5,0,0,7);g.fill();
+   const ca=Math.cos(ang),sa=Math.sin(ang),sx=bx+lean,sy=shY+2;
+   const fx=sx+ca*11,fy=sy+sa*11;ln(g,sx,sy,fx,fy);
+   const pull=4+draw*7,rx=fx-ca*pull,ry=fy-sa*pull;
+   const ex=sx-ca*2+(-sa)*3*sd,ey=sy-sa*2+ca*3*sd;ln(g,sx,sy,ex,ey);ln(g,ex,ey,rx,ry);
+   g.save();g.translate(fx,fy);g.rotate(ang);
+   g.strokeStyle='#8b5a2b';g.lineWidth=2.2;g.beginPath();g.arc(-2,0,10,-1.25,1.25);g.stroke();
+   const tx=-2+Math.cos(1.25)*10,ty=Math.sin(1.25)*10;g.strokeStyle='rgba(240,236,224,.9)';g.lineWidth=1;g.beginPath();g.moveTo(tx,-ty);g.lineTo(-pull,0);g.lineTo(tx,ty);g.stroke();
+   if(has&&draw>.15&&rel<=0){g.strokeStyle='#5a3a22';g.lineWidth=1.6;g.beginPath();g.moveTo(-pull,0);g.lineTo(11,0);g.stroke();g.fillStyle='#c9ced6';g.beginPath();g.moveTo(11,-2.2);g.lineTo(15,0);g.lineTo(11,2.2);g.fill();g.fillStyle='#ff4f2e';g.fillRect(-pull,-1.8,3,3.6)}
+   g.restore();g.strokeStyle='#17171c'}}
  g.restore();
 }
 /* ---------- cofre del jefe ---------- */
@@ -999,7 +1019,6 @@ const ecy=e=>e.y-(e.type==='balloon'?44:26)*e.s;
 function shotSnd(id){if(G.t-G.ls<.07)return;G.ls=G.t;snd(id)}
 function tapObjects(p,rad){let hit=false;
  for(const m of G.met)if(!m.dead&&Math.hypot(p.x-m.x,p.y-m.y)<m.r+24){hitMeteor(m,99);hit=true}
- for(const c of G.crates)if(!c.dead&&Math.hypot(p.x-c.x,p.y-(c.y-12))<36+rad){openCrate(c);hit=true}
  for(const t of G.traps)if(t.k==='barrel'&&!t.dead){const by=GY-pileAt(t.x)-16;if(Math.abs(p.x-t.x)<24+rad&&Math.abs(p.y-by)<28+rad){blowBarrel(t);hit=true}}
  return hit}
 /* ---------- proyectiles con física: cada arma vuela distinto ---------- */
@@ -1030,7 +1049,7 @@ function updatePj(dt){
    if(p.t>p.life||p.x<-60||p.x>W+60||p.y>H+40||p.y<-600){p.dead=1;break}
    for(const m of G.met)if(!m.dead&&Math.hypot(m.x-p.x,m.y-p.y)<m.r+6){hitMeteor(m,p.d);if(p.k!=='flame'&&p.k!=='ice'){p.dead=1;break}}
    if(p.dead)break;
-   for(const c of G.crates)if(!c.dead&&Math.hypot(p.x-c.x,p.y-(c.y-12))<26)openCrate(c);
+   for(const c of G.crates)if(!c.dead&&Math.abs(p.x-c.x)<17&&p.y>c.y-30&&p.y<c.y+3){openCrate(c);if(p.k!=='flame'&&p.k!=='ice'){p.dead=1;break}}
    for(const t of G.traps)if(t.k==='barrel'&&!t.dead&&Math.abs(p.x-t.x)<16&&Math.abs(p.y-(GY-pileAt(t.x)-16))<20){blowBarrel(t);p.dead=1}
    if(p.dead)break;
    const tol=p.k==='flame'||p.k==='ice'?10:3;
@@ -1369,11 +1388,11 @@ function drawGun(g,id,spin){
   if(spin===0||!(G&&G.cd>0)){g.fillStyle='#ff4f2e';g.beginPath();g.moveTo(34,-5);g.lineTo(43,0);g.lineTo(34,5);g.closePath();g.fill();g.stroke()}O(10,-11,8,5,M)}
  else if(id==='tesla'){O(2,-3,22,6,'#555a63',2);g.fillStyle='#c87533';for(let i=0;i<4;i++){g.beginPath();g.roundRect(6+i*4.5,-5.5,3,11,1);g.fill();g.stroke()}O(6,3,4,8,M);
   g.fillStyle='rgba(127,231,255,.4)';g.beginPath();g.arc(29,0,7,0,7);g.fill();g.fillStyle='#e8fbff';g.beginPath();g.arc(29,0,3.6,0,7);g.fill();g.strokeStyle='#7fe7ff';g.lineWidth=1;const r=Math.random;ln(g,29,0,33+r()*4,-4+r()*8)}
- else if(id==='minigun'){O(0,-8,14,16,M,3);R(1,-7,12,2,HL);const sp=spin||0;g.fillStyle='#3a3a44';for(let i=0;i<3;i++){const yy=-5+i*4+Math.sin(sp+i*2)*0.6;g.beginPath();g.roundRect(14,yy-1.2,26,2.4,1);g.fill();g.stroke()}O(36,-7,4,14,L);O(4,8,6,6,'#3a2a22',2)}
+ else if(id==='minigun'){const sp=spin||0;O(-2,-9,20,18,M,4);R(0,-8,16,3,HL);O(16,-6,4,12,'#3a3a44',1);for(let i=0;i<4;i++){const ph=sp+i*Math.PI/2,yy=Math.sin(ph)*4,dk=Math.cos(ph)>0;g.fillStyle=dk?'#5a606c':'#2c2f38';g.beginPath();g.roundRect(20,yy-1.4,24,2.8,1);g.fill();g.stroke()}O(28,-6,3,12,'#3a3a44',1);O(42,-5.5,4,11,'#3a3a44',1.5);O(2,8,12,8,'#c98a12',1.5);R(3,9,10,2,'#ffd23a');O(-6,-3,5,6,'#3a2a22',1.5)}
  else{O(2,-5,30,9,'#e8e8f0',3);R(4,-4,26,2,'rgba(255,255,255,.8)');O(30,-3,6,5,'#9aa0a8');g.fillStyle='#ff3b30';g.beginPath();g.arc(37,-.5,2.4,0,7);g.fill();g.fillStyle='rgba(255,60,48,.35)';g.beginPath();g.arc(37,-.5,5,0,7);g.fill();O(8,4,5,8,'#9aa0a8',2)}
 }
 const GRIP={bow:[2,0,8,0],crossbow:[6,4,20,1],pistol:[13,5,22,0],shotgun:[4,1,22,2],smg:[13,6,22,5],grenade:[13,8,26,4],sniper:[2,2,24,3],flame:[12,9,20,6],freeze:[12,9,20,6],rocket:[10,8,24,4],tesla:[8,7,20,3],minigun:[7,10,22,3],laser:[10,9,22,4]};
-const MUZ={pistol:31,shotgun:41,smg:38,sniper:54,minigun:41,grenade:35,rocket:36,laser:38,tesla:33};
+const MUZ={pistol:31,shotgun:41,smg:38,sniper:54,minigun:48,grenade:35,rocket:36,laser:38,tesla:33};
 function drawDefender(g,s){
  const fx=TX,fy=GY-TH+2,a=G?G.aim:-1.2,f=Math.cos(a)<0?-1:1,rc=G?G.rec||0:0,t=performance.now()/1000,id=S?S.wep:'bow';
  g.save();g.translate(fx,fy);g.strokeStyle=s.ink;g.fillStyle=s.ink;g.lineCap='round';g.lineJoin='round';g.lineWidth=3.6;
@@ -1388,6 +1407,7 @@ function drawDefender(g,s){
  const gp=GRIP[id]||[10,4,22,2],h1=W2(gp[0],gp[1]),h2=W2(gp[2],gp[3]);
  const ik=(hx,hy2,bend)=>{const dx=hx-sx,dy=hy2-sy,d=Math.min(17.5,Math.hypot(dx,dy)),m=Math.sqrt(Math.max(0,81-(d/2)**2)),ux=dx/(Math.hypot(dx,dy)||1),uy=dy/(Math.hypot(dx,dy)||1);
   const ex=sx+ux*d/2-uy*m*bend,ey=sy+uy*d/2+ux*m*bend;g.strokeStyle=s.ink;g.lineWidth=3.4;ln(g,sx,sy,ex,ey);ln(g,ex,ey,hx,hy2)};
+ if(id==='minigun'){const pv=W2(8,9);g.save();g.strokeStyle='#17171c';g.lineWidth=3;ln(g,pv[0],pv[1],pv[0]-11,0);ln(g,pv[0],pv[1],pv[0]+11,0);ln(g,pv[0],pv[1],pv[0],0);g.fillStyle='#4a505c';g.beginPath();g.arc(pv[0],pv[1],3.2,0,7);g.fill();g.stroke();g.restore()}
  ik(h2[0],h2[1],fl);
  g.save();g.translate(sx,sy);g.rotate(a);if(f<0)g.scale(1,-1);g.translate(-rc*5,0);drawGun(g,id,G?G.t*(10+30*(G.spin||0)):0);
  if(G&&G.flash>0&&MUZ[id]){const mx=MUZ[id];g.fillStyle=id==='laser'?'rgba(255,80,60,.9)':'rgba(255,215,80,.95)';g.beginPath();for(let i=0;i<8;i++){const an=i*Math.PI/4,r=i%2?3:8+Math.random()*4;g.lineTo(mx+Math.cos(an)*r*1.2,Math.sin(an)*r*.7)}g.closePath();g.fill()}
