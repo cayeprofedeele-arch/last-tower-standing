@@ -105,7 +105,9 @@ p{margin:6px 0}
 h1,h2,.it b,.rwc b,.btn,.tabs button,.buy,#banner b{white-space:nowrap;overflow:hidden}
 #weps button img.wi{width:46px;height:23px}.it>img.wi{width:56px;height:28px}.rwc img.wi{width:46px;height:23px}.it>img.hat{width:40px;height:40px}
 .it small{display:block;font-size:13px;color:#5a5648;line-height:1.25}
-.bs{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.bs{display:flex;flex-direction:row;gap:6px;align-items:center;flex-wrap:nowrap}
+#tabBody .sec{margin:16px 0 2px;font-size:20px;scroll-margin-top:64px}#tabBody .sec:first-child{margin-top:6px}
+#shop .tabs{position:sticky;top:0;z-index:2;background:var(--card);padding:4px 0}
 .buy{min-width:92px;min-height:44px;border:2.5px solid var(--ink);border-radius:12px;background:var(--gold);font-weight:800;box-shadow:0 3px 0 var(--ink);padding:0 10px;font-size:15px}
 .buy.eq{background:var(--ok);color:#fff}
 .buy.try{background:var(--sky);font-size:13px;min-height:36px}
@@ -782,7 +784,14 @@ const casCost=(c,l)=>Math.round(c.base*c.g**l);
 const TH_W={hp:{dmgLv:.07,rateLv:.035,archer:.03,oil:.03,turret:.05,catapult:.04,dog:.03,moat:.03},dmg:{wall:.06,mason:.05,thorn:.03,bell:.04},n:{flag:.04}};
 function threat(){const c=S.cas||{},v=k=>k in c?c[k]|0:S[k]|0,f=o=>1+Object.entries(o).reduce((a,[k,w])=>a+w*v(k),0);
  const all=S.dmgLv+S.rateLv+Object.values(c).reduce((a,b)=>a+b,0);
- return{hp:f(TH_W.hp)+.02*ml('aim'),dmg:f(TH_W.dmg)+.02*ml('wall'),n:f(TH_W.n)+.012*all}}
+ const ex=gearExcess();
+ return{hp:f(TH_W.hp)+.02*ml('aim')+Math.min(.45,ex*.012),dmg:f(TH_W.dmg)+.02*ml('wall'),n:f(TH_W.n)+.012*all+Math.min(.6,ex*.02),ex}}
+// Dificultad oculta por llevar equipo "adelantado" para la oleada actual
+function gearExcess(){if(!S)return 0;const w=S.wave|0;let g=0;
+ for(const id of (P.load||[])){const u=UNL[id]||1;g=Math.max(g,u+1.5*(wlv(id)|0))}
+ let ex=Math.max(0,g-w);
+ const c=S.cas||{};for(const k in c)if((c[k]|0)>0&&UNL[k]&&UNL[k]>w)ex+=(UNL[k]-w)*(c[k]|0);
+ return ex}
 const casL=id=>(S&&S.cas&&S.cas[id])|0;
 const wm=()=>1+.08*(S.wave-1);
 function buyCas(id){const c=CAS.find(x=>x.id===id);if(S.cas[id]>=c.max)return;S.cas[id]++;if(id==='wall'){S.maxHp+=40;S.hp+=40}}
@@ -798,7 +807,7 @@ function updateCastle(dt){
   T.ang=T.ang||[0,0];T.rel=T.rel||[0,0];T.cdm=T.cdm||[cd,cd];
   for(let i=0;i<n;i++){T.a[i]-=dt;T.rel[i]=Math.max(0,T.rel[i]-dt);
    const sd=n===2?(i?1:-1):-1;let best=null,bd=1e9;
-   for(const e of live){const dx=e.x-TX;let q=Math.abs(dx);if(n===2&&Math.sign(dx)!==sd)q+=W;if(q<bd){bd=q;best=e}}
+   for(const e of live){const dx=e.x-TX;if(Math.sign(dx)!==sd)continue;const q=Math.abs(dx);if(q<bd){bd=q;best=e}}
    if(best){const o=archerPos(sd),ta=Math.atan2(ecy(best)-o.y,best.x-o.x);let d=ta-T.ang[i];d=Math.atan2(Math.sin(d),Math.cos(d));T.ang[i]+=d*Math.min(1,dt*8)}
    T.tgt=T.tgt||[0,0];T.tgt[i]=best?1:0;
    if(T.a[i]>0)continue;
@@ -1586,8 +1595,9 @@ function renderShop(){
  const TOK={ups:unl('rep'),arms:true,traps:unl('mine'),abil:unl('cannon'),cas:unl('castle')};if(!TOK[G.tab])G.tab='arms';
  for(const b of document.querySelectorAll('#shop .tabs button')){b.hidden=!TOK[b.dataset.tab];b.classList.toggle('on',b.dataset.tab===G.tab)}
  const ic=x=>`<svg viewBox="0 0 24 24" style="width:34px;height:34px">${x}</svg>`,nxt=(L,f)=>{const n=L.find(x=>!unl(x.id));return n?row(ic(LOCK),f(n),'Se desbloquea en la oleada '+UNL[n.id]+'.',''):''};
- let h='';
- if(G.tab==='ups'){
+ let H='';const SEC={ups:'Torre',cas:'Castillo',arms:'Armas',traps:'Trampas',abil:'Apoyos'};
+ for(const tab of['ups','cas','arms','traps','abil']){if(!TOK[tab])continue;let h='';
+ if(tab==='ups'){
   const ico={dmg:'<path d="M12 2l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#ff4f2e" stroke="#17171c" stroke-width="1.5"/>',
    rate:'<path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="#ffc933" stroke="#17171c" stroke-width="1.5"/>',
    rep:'<path d="M3 21V9l3-2V4h3v3h6V4h3v3l3 2v12z" fill="#cbc3b2" stroke="#17171c" stroke-width="1.5"/>'};
@@ -1595,12 +1605,12 @@ function renderShop(){
    {k:'rep',n:'Reparar torre',d:`${Math.ceil(S.hp)} / ${S.maxHp}`,c:hasMod('norep')||S.hp>=S.maxHp?null:repCost(),lab:hasMod('norep')?'Prohibido':null}];
   h=ups.map(u=>row(`<svg viewBox="0 0 24 24" style="width:30px;height:30px">${ico[u.k]}</svg>`,u.n,u.d,
    `<button class="buy" data-up="${u.k}" ${u.c==null||u.c>S.pts?'disabled':''}>${u.c==null?(u.lab||(u.k==='rep'?'Completa':'Máximo')):medH(u.c)}</button>`)).join('');
- }else if(G.tab==='cas'){
+ }else if(tab==='cas'){
   h=CAS.filter(c=>unl(c.id)).map(c=>{const l=S.cas[c.id],cost=l<c.max?casCost(c,l):null;
    return row(`<svg viewBox="0 0 24 24" style="width:34px;height:34px">${c.svg}</svg>`,c.name,c.desc(l)+`<span class="lv">${Array.from({length:c.max},(_,i)=>`<i class="${i<l?'f':''}"></i>`).join('')}</span>`,
     `<button class="buy" data-cas="${c.id}" ${cost==null||cost>S.pts?'disabled':''}>${cost==null?'Máximo':medH(cost)}</button>`)}).join('')+
    nxt(CAS,c=>c.name);
- }else if(G.tab==='arms'){
+ }else if(tab==='arms'){
   h=`<p class="hint">Llevas ${P.load.length} de 3 armas.</p>`+WEAPONS.filter(w=>unl(w.id)).map(w=>{const own=P.owned.includes(w.id),eq=P.load.includes(w.id),tr=S.trial===w.id,full=P.load.length>=3;
    let b=own?(eq?`<button class="buy eq" data-unl="${w.id}" ${P.load.length<2?'disabled':''}>Quitar</button>`:`<button class="buy" data-buy="${w.id}" ${full?'disabled':''}>${full?'3 máx.':'Llevar'}</button>`)
     :`<button class="buy" data-buy="${w.id}" ${w.cost>S.pts?'disabled':''}>${medH(w.cost)}</button>`;
@@ -1608,7 +1618,7 @@ function renderShop(){
    else if(unl('wupg')){const l=wlv(w.id),c=wupCost(w);b+=`<button class="buy" data-wup="${w.id}" ${l>=WMAX||c>S.pts?'disabled':''}>${l>=WMAX?'Máximo':'▲ '+medH(c)}</button>`}
    return row(wsvg(w),w.name+(own?` · Nv ${wlv(w.id)}`:''),w.desc,b)}).join('')+
    nxt(WEAPONS,w=>'Arma: '+w.name);
- }else if(G.tab==='abil'){
+ }else if(tab==='abil'){
   h=ABIL.filter(a=>unl(a.id)).map(a=>row(`<svg viewBox="0 0 24 24" style="width:34px;height:34px">${a.svg}</svg>`,`${a.name} ×${S.ab[a.id]}`,a.desc,
    `<button class="buy" data-ab="${a.id}" ${a.cost>S.pts?'disabled':''}>${medH(a.cost)}</button>`)).join('')+
    nxt(ABIL,a=>a.name);
@@ -1620,13 +1630,16 @@ function renderShop(){
    `<button class="buy try" data-crate="1" ${G.crateAd?'disabled':''}>${G.crateAd?'Recogida':playSvg+' Gratis'}</button>`)+
    ``;
  }
- $('tabBody').innerHTML=h;requestAnimationFrame(()=>fitAll($('shop')));
+ H+=`<h3 class="sec" id="sec-${tab}">${SEC[tab]}</h3>`+h}
+ $('tabBody').innerHTML=H;requestAnimationFrame(()=>{fitAll($('shop'));secSpy();const sc=shopScroller();if(sc)sc.dispatchEvent(new Event('scroll'));else{const f=document.querySelector('#tabBody .sec');if(f)for(const x of document.querySelectorAll('#shop .tabs button'))x.classList.toggle('on',x.dataset.tab===f.id.slice(4))}});
  const ns=SCENES[sceneOf(S.wave)];
  $('nxt').textContent=`Siguiente: ${ns.name}${bossWave(S.wave)?' · ¡jefe!':''}`;
 }
 $('rwL').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b||!S||!S.rwO)return;const o=S.rwO[+b.dataset.i];
  applyRw(o);S.rw=0;S.rwO=null;commit();snd('coin');const[bo,re]=G.rwB||[0,0];openShop(bo,re);$('adM').textContent='Recompensa del cofre: '+o.n+'.'});
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;G.tab=b.dataset.tab;renderShop()});
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;G.tab=b.dataset.tab;const el=$('sec-'+G.tab);if(el)el.scrollIntoView({block:'start',behavior:'smooth'});for(const x of document.querySelectorAll('#shop .tabs button'))x.classList.toggle('on',x===b)});
+function shopScroller(){let el=$('tabBody');while(el&&el!==document.body){const st=getComputedStyle(el);if(/(auto|scroll)/.test(st.overflowY)&&el.scrollHeight>el.clientHeight)return el;el=el.parentElement}return null}
+function secSpy(){const sc=shopScroller();if(!sc||sc._spy)return;sc._spy=1;sc.addEventListener('scroll',()=>{const top=sc.getBoundingClientRect().top+70;let cur=null;for(const h of document.querySelectorAll('#tabBody .sec'))if(h.getBoundingClientRect().top<=top||!cur)cur=h.id.slice(4);if(!cur)return;for(const x of document.querySelectorAll('#shop .tabs button'))x.classList.toggle('on',x.dataset.tab===cur)},{passive:true})}
 $('tabBody').addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
  if(d.up){const k=d.up;
