@@ -540,7 +540,7 @@ function drawBg(){
  }else if(s.id==='desert'){
   g.fillStyle='#fff0c2';g.beginPath();g.arc(W*.25,top+60,50,0,7);g.fill();
   hills(g,GY-70,50,.005,2,s.far);
-  g.fillStyle='#5f8a3a';for(let i=0;i<5;i++){const x=sr()*W,h=30+sr()*30,y=GY-40-sr()*20;if(Math.abs(x-TX)<80)continue;g.fillRect(x-5,y-h,10,h);g.fillRect(x-16,y-h*.7,6,h*.35);g.fillRect(x-16,y-h*.7+h*.3,14,5);g.fillRect(x+10,y-h*.8,6,h*.3);g.fillRect(x+4,y-h*.8+h*.25,12,5)}
+  g.fillStyle='#5f8a3a';for(let i=0;i<5;i++){const x=sr()*W,h=50+sr()*30,y=GY-16-sr()*12;if(Math.abs(x-TX)<80)continue;g.fillRect(x-5,y-h,10,h);g.fillRect(x-16,y-h*.7,6,h*.35);g.fillRect(x-16,y-h*.7+h*.3,14,5);g.fillRect(x+10,y-h*.8,6,h*.3);g.fillRect(x+4,y-h*.8+h*.25,12,5)}
   hills(g,GY-25,25,.009,5,s.near);
  }else if(s.id==='snow'){
   for(let i=0;i<7;i++){const x=sr()*W*1.2-W*.1,h=120+sr()*160,w=h*1.1;g.fillStyle=s.far;g.beginPath();g.moveTo(x-w,GY-20);g.lineTo(x,GY-20-h);g.lineTo(x+w,GY-20);g.fill();g.fillStyle='#fff';g.beginPath();g.moveTo(x-w*.28,GY-20-h*.72);g.lineTo(x,GY-20-h);g.lineTo(x+w*.28,GY-20-h*.72);g.lineTo(x+w*.1,GY-20-h*.66);g.lineTo(x-w*.05,GY-20-h*.74);g.fill()}
@@ -557,7 +557,7 @@ function drawBg(){
   g.fillStyle='#ff3a1a';g.globalAlpha=.85;g.beginPath();g.arc(W*.8,top+50,46,0,7);g.fill();g.globalAlpha=1;g.fillStyle='#1a0505';g.beginPath();g.arc(W*.8+14,top+42,40,0,7);g.fill();
   g.fillStyle='rgba(30,8,8,.85)';for(let i=0;i<7;i++){const x=sr()*W;g.beginPath();g.ellipse(x,top+20+sr()*90,90+sr()*80,14+sr()*10,0,0,7);g.fill()}
   for(let i=0;i<16;i++){const x=sr()*W*1.1-W*.05,w=26+sr()*40,h=60+sr()*150;if(Math.abs(x-TX)<90)continue;g.fillStyle=s.far;
-   g.beginPath();g.moveTo(x,GY-20);g.lineTo(x,GY-20-h);const n=3+Math.floor(sr()*4);for(let k=1;k<=n;k++)g.lineTo(x+w*k/n,GY-20-h+(sr()-.3)*h*.35);g.lineTo(x+w,GY-20);g.fill();
+   g.beginPath();g.moveTo(x,GY+2);g.lineTo(x,GY-20-h);const n=3+Math.floor(sr()*4);for(let k=1;k<=n;k++)g.lineTo(x+w*k/n,GY-20-h+(sr()-.3)*h*.35);g.lineTo(x+w,GY+2);g.fill();
    g.fillStyle='rgba(255,140,40,.7)';for(let k=0;k<4;k++)if(sr()<.4)g.fillRect(x+4+sr()*(w-10),GY-30-sr()*h*.7,4,5);
    if(sr()<.35){const fx=x+w/2,fy=GY-20-h*.85;const fl=g.createRadialGradient(fx,fy,2,fx,fy,30);fl.addColorStop(0,'rgba(255,200,60,.9)');fl.addColorStop(1,'rgba(255,60,10,0)');g.fillStyle=fl;g.beginPath();g.arc(fx,fy,30,0,7);g.fill()}}
   hills(g,GY-18,16,.012,4,s.near);
