@@ -490,7 +490,7 @@ const RAGMAX=90;
 function updateRags(dt){updateDrops(dt);const h=1/60;let rm=false;
  const set=G.rag.filter(r=>r.settled);if(set.length>RAGMAX){set.sort((a,b)=>a.so-b.so);for(let i=0;i<set.length-RAGMAX;i++)set[i].life=Math.min(set[i].life,1.5)}
  for(const r of G.rag){
-  if(r.settled||r.fade){r.life-=dt;r.a=Math.max(0,Math.min(1,r.life/2));if(r.life<=0){r.dead=true;rm=true}continue}
+  if(r.settled||r.fade){r.life-=dt;r.a=Math.max(0,Math.min(1,r.life/(r.fade?1.6:2)));if(r.life<=0){r.dead=true;rm=true;continue}if(r.settled)continue}
   r.t+=dt;r.acc=Math.min(r.acc+dt,.1);let m=0;while(r.acc>=h){r.acc-=h;m=Math.max(m,stepRag(r,h))}
   if(BLOOD&&r.t<1.2&&Math.random()<dt*14){const p=r.pts[2];G.fx.push({k:'drop',x:p.x,y:p.y,vx:(Math.random()-.5)*40,vy:20,r:1.6*r.s,t:1.2,l:1.2})}
   r.still=m<.35?r.still+dt:0;
@@ -498,9 +498,9 @@ function updateRags(dt){updateDrops(dt);const h=1/60;let rm=false;
   const gap=ragGap(r),gr=gap<3;
   if(gr&&r.still>.1&&(r.sh|0)<10){let cx=0;for(const p of r.pts)cx+=p.x;cx/=r.pts.length;if(pileAt(cx)>20*r.s){r.sh=(r.sh|0)+1;const d=Math.sign(cx-W/2)||1,v=(2+Math.random())*r.s;for(const p of r.pts){p.ox=p.x-d*v;p.oy=p.y+v*.4}r.still=0;r.t=Math.min(r.t,5);continue}}
   if(!gr&&r.t>9){for(const p of r.pts){p.y+=gap;p.oy+=gap}}
-  if((r.still>.3&&gr)||(r.t>7&&gr)||r.t>9){r.settled=true;r.so=++SO;r.life=G.phase==='play'?1e9:1.5+Math.random();pileAdd(r);
+  if((r.still>.3&&gr)||(r.t>7&&gr)||r.t>9){r.settled=true;r.so=++SO;if(!r.fade)r.life=G.phase==='play'?1e9:1.6;pileAdd(r);
    if(BLOOD){const p=r.pts[2];if(pileAt(p.x)<4)stain(p.x,10*r.s,1)}}}
- if(rm){G.rag=G.rag.filter(r=>!r.dead);pileRecalc()}}
+ if(rm){G.rag=G.rag.filter(r=>!r.dead);if(!G.rag.some(r=>r.fade))pileRecalc()}}
 function ragGap(r){let g=1e9;for(const p of r.pts)g=Math.min(g,GY-pileAt(p.x)-1.8*r.s-p.y);return g}
 function pileAdd(r){let x0=1e9,x1=-1e9;for(const p of r.pts){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x)}
  raise((x0+x1)/2,r.s,Math.max(14*r.s,(x1-x0)/2+6*r.s))}
@@ -1053,7 +1053,7 @@ function spawn(q,x0){
 }
 function endWave(){
  const bonus=Math.round((50+S.wave*10)*ptsMul());S.pts+=bonus;G.earned+=bonus;S.got=(S.got|0)+G.earned;
- G.phase='shop';for(const r of G.rag){r.fade=1;r.life=Math.min(r.life,1+Math.random()*1.5)}G.lastWave=S.wave;S.wave++;P.reach=Math.max(P.reach|0,S.wave);
+ G.phase='shop';for(const r of G.rag){r.fade=1;r.life=1.6}G.lastWave=S.wave;S.wave++;P.reach=Math.max(P.reach|0,S.wave);
  G.medE=Math.round((1+(bossWave(G.lastWave)?3:0)+(subBoss(G.lastWave)?1:0))*({normal:1,hard:1.5,night:2}[S.diff]||1));P.medals=(P.medals|0)+G.medE;S.medG=(S.medG|0)+G.medE;
  if(S.trial){if(S.wep===S.trial)S.wep=P.load[P.load.length-1];S.trial=null}
  G.traps=G.traps.filter(t=>!t.dead);
