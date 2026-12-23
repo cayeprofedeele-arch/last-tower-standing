@@ -1791,7 +1791,7 @@ function setDiff(d){if(!unl(d))d='normal';CHOSEN=d;for(const b of document.query
 $('diffSel').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)setDiff(b.dataset.d)});
 function titleScreen(){
  setDiff(CHOSEN);
- $('medT').innerHTML=medH(P.coins);$('metaB').hidden=P.runs<1;$('dailyB').hidden=!unl('daily');
+ $('medT').innerHTML=medH(P.coins);$('dailyB').hidden=!unl('daily');
  const c=$('contB');c.hidden=!SAVED;if(SAVED)c.textContent=`Continuar (oleada ${SAVED.wave} · ${SAVED.daily?'desafío diario':(DIFFS[SAVED.diff]||DIFFS.normal).name})`;
  $('bestT').textContent=BEST?`Récord: oleada ${BEST}`:'';
  show('title');
@@ -1845,11 +1845,20 @@ function renderMeta(){
   `<p class="hint">${Object.keys(P.ach).length} de ${ACH.length} logros conseguidos.</p>`;
  else h=[['Mejor oleada en Normal',P.best.normal],['Mejor oleada en Difícil',P.best.hard],['Mejor oleada en Pesadilla',P.best.night],['Enemigos eliminados',P.kills],['Jefes derrotados',P.bosses],['Partidas jugadas',P.runs],
    ['Desafío de hoy',P.daily.date===today()?'oleada '+P.daily.best:'sin jugar'],['Puntos de control',`Normal ${P.cp.normal} · Difícil ${P.cp.hard} · Pesadilla ${P.cp.night}`]]
-   .map(([k,v])=>`<div class="it" style="grid-template-columns:minmax(0,1fr) auto"><b>${k}</b><b>${v}</b></div>`).join('');
+   .map(([k,v])=>`<div class="it" style="grid-template-columns:minmax(0,1fr) auto"><b>${k}</b><b>${v}</b></div>`).join('')+
+   `<h3 style="margin:16px 0 4px">Pasar tu progreso</h3><p class="hint">Copia el código aquí y pégalo en el juego de otra web o de otro aparato.</p>
+   <textarea id="pgTx" rows="3" style="width:100%;font:12px monospace;border:2px solid var(--ink);border-radius:10px;padding:6px;resize:none" placeholder="Pega aquí un código de progreso"></textarea>
+   <div style="display:flex;gap:8px;margin-top:6px"><button class="buy" data-pg="out" style="flex:1">Copiar mi código</button><button class="buy try" data-pg="in" style="flex:1">Cargar código</button></div><p class="hint" id="pgM"></p>`;
  $('metaBody').innerHTML=h;requestAnimationFrame(()=>fitAll($('meta')));
 }
 $('metaTabs').addEventListener('click',e=>{const b=e.target.closest('[data-mt]');if(b){metaTab=b.dataset.mt;renderMeta()}});
 $('metaBody').addEventListener('click',e=>{
+ const pg=e.target.closest('[data-pg]');if(pg){const tx=$('pgTx'),m=$('pgM');
+  if(pg.dataset.pg==='out'){saveP();tx.value='LTS1:'+btoa(unescape(encodeURIComponent(JSON.stringify(P))));tx.select();
+   let ok=false;try{ok=document.execCommand('copy')}catch(_){}if(navigator.clipboard)navigator.clipboard.writeText(tx.value).then(()=>{m.textContent='Código copiado. Pégalo en el otro juego.'},()=>{});m.textContent=ok?'Código copiado. Pégalo en el otro juego.':'Código listo: cópialo a mano.'}
+  else{try{const v=tx.value.trim();if(!v.startsWith('LTS1:'))throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(v.slice(5)))));if(!o||typeof o!=='object'||!('reach' in o))throw 0;
+   P=Object.assign(freshP(),o);saveP();snd('coin');renderMeta();$('pgM').textContent='¡Progreso cargado! Récord: oleada '+(P.reach|0)+'.'}catch(_){m.textContent='Ese código no es válido.'}}
+  return}
  for(const[a,L,own,cur]of[['hat',HATS,'hats','hat'],['sk',SKINS,'skins','skin'],['fl',FLAGS,'flags','flag']]){const hb=e.target.closest('[data-'+a+']');if(hb&&!hb.disabled){const x=L.find(q=>q.id===hb.dataset[a]);
   if(!P[own][x.id]){if(P.medals<x.c)return;P.medals-=x.c;P[own][x.id]=1}P[cur]=x.id;saveP();snd('coin');renderMeta();return}}
  const b=e.target.closest('[data-meta]');if(!b||b.disabled)return;const m=META.find(x=>x.id===b.dataset.meta),l=ml(m.id),c=metaCost(m,l);
