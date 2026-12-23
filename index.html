@@ -411,7 +411,7 @@ const sceneOf=w=>w>50?5:Math.floor((w-1)/10), loopOf=w=>Math.floor((w-1)/50);
 
 /* ---------- mundo y escala ---------- */
 let W=960,H=540,GY=470,TX=480,SC=1,OX=0,OY=0,DPR=1,PW=1,PH=1,SPD=1;
-const TW=80,TH=180,B=6,CAP=120;
+const TW=80,TH=180,B=6,CAP=45;
 let hm=[],corpses=[];
 
 function layout(){
@@ -452,9 +452,9 @@ function raise(x,s,sp){
   if(i<0||i>=hm.length||inTower(i*B))continue;
   const d=Math.abs(i*B-x);if(d<span)hm[i]=Math.min(CAP,Math.max(hm[i],base+th*(1-(d/span)**2)));
  }
- for(let p=0;p<3;p++)for(let i=0;i<hm.length-1;i++){
+ for(let p=0;p<6;p++)for(let i=0;i<hm.length-1;i++){
   if(inTower(i*B)||inTower((i+1)*B))continue;
-  const df=hm[i]-hm[i+1];if(Math.abs(df)>4.5){const t=(Math.abs(df)-4.5)/2.2;if(df>0){hm[i]-=t;hm[i+1]+=t}else{hm[i]+=t;hm[i+1]-=t}}
+  const df=hm[i]-hm[i+1];if(Math.abs(df)>2.6){const t=(Math.abs(df)-2.6)/2.2;if(df>0){hm[i]-=t;hm[i+1]+=t}else{hm[i]+=t;hm[i+1]-=t}}
  }
 }
 /* ---------- muñecos de trapo, sangre y manchas ---------- */
@@ -496,6 +496,7 @@ function updateRags(dt){updateDrops(dt);const h=1/60;let rm=false;
   r.still=m<.35?r.still+dt:0;
   {const hd=r.pts[0],ft=(r.pts[8].y+r.pts[10].y)/2;if(ft-hd.y>28*r.s&&r.t<7&&ragGap(r)<3&&(r.still>.15||r.t>4)){const f=(r.dir||1)*(-1)*(60+Math.random()*60)*r.s/60;hd.ox-=f;r.pts[1].ox-=f*.7;r.still=0;continue}}
   const gap=ragGap(r),gr=gap<3;
+  if(gr&&r.still>.1&&(r.sh|0)<10){let cx=0;for(const p of r.pts)cx+=p.x;cx/=r.pts.length;if(pileAt(cx)>20*r.s){r.sh=(r.sh|0)+1;const d=Math.sign(cx-W/2)||1,v=(2+Math.random())*r.s;for(const p of r.pts){p.ox=p.x-d*v;p.oy=p.y+v*.4}r.still=0;r.t=Math.min(r.t,5);continue}}
   if(!gr&&r.t>9){for(const p of r.pts){p.y+=gap;p.oy+=gap}}
   if((r.still>.3&&gr)||(r.t>7&&gr)||r.t>9){r.settled=true;r.so=++SO;r.life=G.phase==='play'?1e9:1.5+Math.random();pileAdd(r);
    if(BLOOD){const p=r.pts[2];if(pileAt(p.x)<4)stain(p.x,10*r.s,1)}}}
@@ -1790,8 +1791,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&G.phase
 $('pauseB').onclick=pause;$('resB').onclick=resume;
 const updBlood=()=>{$('bloodB').textContent='Sangre: '+(BLOOD?'sí':'no')};updBlood();
 $('bloodB').onclick=()=>{BLOOD=!BLOOD;localStorage.setItem('torre-en-pie-sangre',BLOOD?'1':'0');updBlood()};
-$('muteB').onclick=()=>{muted=!muted;$('mw').style.display=muted?'none':''};
-$('musB').onclick=()=>{audio();MUS.on=!MUS.on;P.musOff=!MUS.on;saveP();$('mx').style.display=MUS.on?'none':''};
+$('muteB').onclick=e=>{muted=!muted;P.mute=muted;saveP();$('mw').style.display=muted?'none':'';e.currentTarget.blur()};
+$('musB').onclick=e=>{e.currentTarget.blur();audio();MUS.on=!MUS.on;P.musOff=!MUS.on;saveP();$('mx').style.display=MUS.on?'none':''};
 function toMenu(){if(G)G.phase='title';document.body.classList.remove('play');Ads.play(false);titleScreen()}
 $('menuB').onclick=toMenu;$('menuB2').onclick=toMenu;$('menuB3').onclick=toMenu;
 $('goB').onclick=async()=>{audio();const n=CONFIG.interstitialEvery;if(n&&(S.wave-1)%n===0)await Ads.mid();startWave()};
@@ -1897,8 +1898,8 @@ function frame(now){
 }
 let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(layout,120)});
 addEventListener('pointerdown',()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}},{once:true});
-function start(d){load(d);if(P.musOff){MUS.on=false;$('mx').style.display=''}G=newG(0);layout();titleScreen();Ads.init();requestAnimationFrame(frame)}
-if(location.search.includes('debug'))window.__g=()=>({G,S,P,W,GY,SC,OX,OY,BAL,spawn,o:origin(),drawBg,kill,ragGap});
+function start(d){load(d);if(P.musOff){MUS.on=false;$('mx').style.display=''}if(P.mute){muted=true;$('mw').style.display='none'}G=newG(0);layout();titleScreen();Ads.init();requestAnimationFrame(frame)}
+if(location.search.includes('debug'))window.__g=()=>({G,S,P,W,GY,SC,OX,OY,BAL,spawn,o:origin(),drawBg,kill,ragGap,mu:()=>({muted,gain:MUS.mg&&MUS.mg.gain.value,ac:!!AC,st:AC&&AC.state})});
 const h=window.claude?.hot;h?.ready?h.ready(start):start(h?.data??null);
 }
 </script>
