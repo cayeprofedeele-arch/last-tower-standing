@@ -110,6 +110,7 @@ h1,h2,.it b,.rwc b,.btn,.tabs button,.buy,#banner b{white-space:nowrap;overflow:
 .it small{display:block;font-size:13px;color:#5a5648;line-height:1.25}
 .bs{display:flex;flex-direction:row;gap:6px;align-items:center;flex-wrap:nowrap}
 .lk .it{opacity:.55}
+#tabBody.more{-webkit-mask-image:linear-gradient(to bottom,#000 78%,transparent);mask-image:linear-gradient(to bottom,#000 78%,transparent)}
 .repB{display:flex!important;justify-content:space-between;align-items:center;gap:8px;width:100%;margin:8px 0 2px;min-height:40px!important;font-size:14px}.repB span{overflow:hidden;text-overflow:ellipsis}
 @media (orientation:landscape){#shop .card.two{height:min(600px,calc(100dvh - 16px))}#shop .card.two>.cB{display:flex;flex-direction:column;overflow:hidden!important}#tabBody{flex:1 1 auto;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}}
 #shop .tabs{flex:none;padding:2px 0 6px;gap:5px;justify-content:flex-start;flex-wrap:wrap}
@@ -1709,7 +1710,7 @@ function renderShop(){
  }
  if(tab==='ups'){const c=hasMod('norep')||S.hp>=S.maxHp?null:repCost();$('repW').innerHTML=`<button class="buy repB" data-up="rep" ${c==null||c>S.pts?'disabled':''}><span>${hasMod('norep')?'Reparar: prohibido':c==null?'Torre completa':'Reparar torre'} · ${Math.ceil(S.hp)}/${S.maxHp}</span>${c==null?'':medH(c)}</button>`;continue}
  H+=h}
- $('tabBody').innerHTML=H;requestAnimationFrame(()=>fitAll($('shop')));
+ $('tabBody').innerHTML=H;requestAnimationFrame(()=>{fitAll($('shop'));tbMore()});
  const ns=SCENES[sceneOf(S.wave)];
  $('nxt').textContent=`Siguiente: ${ns.name}${bossWave(S.wave)?' · ¡jefe!':''}`;
 }
@@ -1718,6 +1719,8 @@ $('rwL').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;G.tab=b.dataset.tab;renderShop();$('tabBody').scrollTop=0});
 function shopScroller(){let el=$('tabBody');while(el&&el!==document.body){const st=getComputedStyle(el);if(/(auto|scroll)/.test(st.overflowY)&&el.scrollHeight>el.clientHeight)return el;el=el.parentElement}return null}
 function secSpy(){const sc=shopScroller();if(!sc||sc._spy)return;sc._spy=1;sc.addEventListener('scroll',()=>{const top=sc.getBoundingClientRect().top+70;let cur=null;for(const h of document.querySelectorAll('#tabBody .sec'))if(h.getBoundingClientRect().top<=top||!cur)cur=h.id.slice(4);if(!cur)return;for(const x of document.querySelectorAll('#shop .tabs button'))x.classList.toggle('on',x.dataset.tab===cur)},{passive:true})}
+function tbMore(){const t=$('tabBody');t.classList.toggle('more',t.scrollTop+t.clientHeight<t.scrollHeight-6)}
+$('tabBody').addEventListener('scroll',tbMore,{passive:true});
 $('repW').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const c=repCost();if(S.pts<c)return;S.pts-=c;S.hp=Math.min(S.maxHp,S.hp+35);G.repN++;snd('coin');renderShop()});
 $('tabBody').addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
