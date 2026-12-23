@@ -1682,10 +1682,10 @@ function renderShop(){
   h=ups.map(u=>row(`<svg viewBox="0 0 24 24" style="width:30px;height:30px">${ico[u.k]}</svg>`,u.n,u.d,
    `<button class="buy" data-up="${u.k}" ${u.c==null||u.c>S.pts?'disabled':''}>${u.c==null?(u.lab||(u.k==='rep'?'Completa':'Máximo')):medH(u.c)}</button>`)).join('');
  }else if(tab==='cas'){
-  h=CAS.filter(c=>unl(c.id)).map(c=>{const l=S.cas[c.id],cost=l<c.max?casCost(c,l):null;
+  const CS=[...CAS].sort((a,b)=>(UNL[a.id]||0)-(UNL[b.id]||0));h=CS.filter(c=>unl(c.id)).map(c=>{const l=S.cas[c.id],cost=l<c.max?casCost(c,l):null;
    return row(`<svg viewBox="0 0 24 24" style="width:34px;height:34px">${c.svg}</svg>`,c.name,c.desc(l)+`<span class="lv">${Array.from({length:c.max},(_,i)=>`<i class="${i<l?'f':''}"></i>`).join('')}</span>`,
     `<button class="buy" data-cas="${c.id}" ${cost==null||cost>S.pts?'disabled':''}>${cost==null?'Máximo':medH(cost)}</button>`)}).join('')+
-   nxt(CAS,c=>c.name);
+   nxt(CS,c=>c.name);
  }else if(tab==='arms'){
   h=`<p class="hint">Llevas ${P.load.length} de 3 armas.</p>`+WEAPONS.filter(w=>unl(w.id)).map(w=>{const own=P.owned.includes(w.id),eq=P.load.includes(w.id),tr=S.trial===w.id,full=P.load.length>=3;
    let b=own?(eq?`<button class="buy eq" data-unl="${w.id}" ${P.load.length<2?'disabled':''}>Quitar</button>`:`<button class="buy" data-buy="${w.id}" ${full?'disabled':''}>${full?'3 máx.':'Llevar'}</button>`)
