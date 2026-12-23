@@ -426,7 +426,7 @@ function layout(){
  {const z=Math.max(1,Math.min(1.7,vw/900,vh/480));document.documentElement.style.setProperty('--uz',z.toFixed(3))}
  if(a<1&&vw<=900){if(G&&G.phase==='play')pause();if(cv.width>300)return}
  let nW,nH;
- if(a>=1){nH=540;nW=Math.min(1200,Math.max(760,540*a))}
+ if(a>=1){if(a>=760/540){nH=540;nW=540*a}else{nW=760;nH=760/a}}
  else{nW=600;nH=Math.min(1300,Math.max(640,600/a))}
  SC=Math.min(vw/nW,vh/nH);OX=(vw-nW*SC)/2;OY=(vh-nH*SC)/2;
  DPR=Math.min(2,devicePixelRatio||1);
