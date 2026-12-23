@@ -336,7 +336,7 @@ const TYPES={
  zombie:{hp:1.2,spd:42,s:.95,dps:2,pts:5},
 };
 const AIR=e=>e.type==='flyer'||e.type==='balloon';
-const EN={runner:['Corredor','Rápido y débil.'],tank:['Acorazado','Mucha vida. Lleva escudo.'],bomber:['Bombardero','Explota contra la torre. Mátalo antes.'],flyer:['Volador','Vuela. Las trampas no le afectan.'],archer:['Arquero','Dispara flechas desde lejos.'],shield:['Escudero','Su escudo para los tiros rectos. Dispara en curva.'],medic:['Médico','Cura a los suyos. Mátalo primero.'],jumper:['Saltador','Salta las trampas y cuesta acertarle.'],ram:['Ariete','Golpea la torre muy fuerte.'],necro:['Nigromante','Levanta zombis desde lejos.'],zombie:['Zombi','Lento, pero vienen muchos.'],balloon:['Globo','Suelta bombas sobre la torre.'],brute:['Bruto','Subjefe con muchísima vida.'],boss:['Jefe','Se enfurece a media vida.']};
+const EN={runner:['Corredor','Rápido y débil.'],tank:['Acorazado','Mucha vida. Desde la oleada 16 lleva escudo de acero.'],bomber:['Bombardero','Explota contra la torre. Mátalo antes.'],flyer:['Volador','Vuela. Las trampas no le afectan.'],archer:['Arquero','Dispara flechas desde lejos.'],shield:['Escudero','Su escudo para los tiros rectos. Dispara en curva.'],medic:['Médico','Cura a los suyos. Mátalo primero.'],jumper:['Saltador','Salta las trampas y cuesta acertarle.'],ram:['Ariete','Golpea la torre muy fuerte.'],necro:['Nigromante','Levanta zombis desde lejos.'],zombie:['Zombi','Lento, pero vienen muchos.'],balloon:['Globo','Suelta bombas sobre la torre.'],brute:['Bruto','Subjefe con muchísima vida.'],boss:['Jefe','Se enfurece a media vida.']};
 const SCENES=[
  {id:'meadow',name:'Prado',tip:'Sin peligros',sky:['#5db8ee','#cfeeff'],ground:'#5fae3f',dirt:'#3d7a28',far:'#8dd06a',near:'#71bd4f',ink:'#17171c',stone:'#cbc3b2',heap:'#4a8a32'},
  {id:'desert',name:'Desierto',tip:'Tormentas de arena',sky:['#f0a04b','#fde2a3'],ground:'#e4b66a',dirt:'#b88843',far:'#eec27c',near:'#dca65a',ink:'#2a170c',stone:'#d8c39a',heap:'#c4954d'},
@@ -1002,7 +1002,7 @@ function openReward(bonus,refund){G.rwB=[bonus,refund];if(!S.rwO)S.rwO=rwPool();
  show('reward');$('reward').querySelector('.card').scrollTop=0;snd('wave')}
 
 /* ---------- oleadas ---------- */
-const EPOOL=[['runner',1,10],['tank',3,4],['bomber',4,3],['flyer',6,3],['archer',8,2.5],['shield',12,3],['medic',14,1.5],['jumper',16,3],['ram',22,1],['necro',26,1.1],['balloon',32,1.1]];
+const EPOOL=[['runner',1,10],['tank',3,4],['bomber',4,3],['flyer',6,3],['archer',8,2.5],['shield',7,3],['medic',14,1.5],['jumper',16,3],['ram',22,1],['necro',26,1.1],['balloon',32,1.1]];
 function pickE(w){const l=EPOOL.filter(e=>w>=e[1]).map(([t,,wt])=>[t,t==='runner'?Math.max(3,wt-w*.12):wt]);let r=Math.random()*l.reduce((a,b)=>a+b[1],0);for(const[t,wt]of l){r-=wt;if(r<=0)return t}return'runner'}
 function buildWave(w){
  const n=Math.min(220,Math.round((5+w*2.6+w*w*.012)*DF().n*threat().n)),q=[];
@@ -1047,7 +1047,7 @@ function spawn(q,x0){
  if(x0!==undefined)e.x=x0;
  if(q.t==='flyer'){e.fy=GY-TH-40-Math.random()*Math.min(200,GY-TH-80);e.y=e.fy}
  if(q.t==='balloon'){e.fy=Math.max(70,GY-TH-110-Math.random()*70);e.y=e.fy}
- G.en.push(e);
+ if(q.t==='tank'&&w<STEEL_W)e.sb=1;G.en.push(e);
 }
 function endWave(){
  const bonus=Math.round((50+S.wave*10)*ptsMul());S.pts+=bonus;G.earned+=bonus;S.got=(S.got|0)+G.earned;
@@ -1116,7 +1116,7 @@ function chainFrom(cur,d){const pts=[[cur.x,ecy(cur)]],hit=new Set();let dd=d;
  for(let k=0;k<5&&cur;k++){hit.add(cur);if(k)pts.push([cur.x,ecy(cur)]);damage(cur,dd);dd*=.8;
   const from=cur;cur=null;let bd=140;for(const e of G.en){if(e.dead||hit.has(e))continue;const q=Math.hypot(e.x-from.x,ecy(e)-ecy(from));if(q<bd){bd=q;cur=e}}}
  if(pts.length>1)G.tr.push({k:'z',pts,t:.18,l:.18});G.lights.push({x:pts[0][0],y:pts[0][1],r:200,t:.3,l:.3})}
-const SHL={shield:2,tank:3,brute:3};
+const SHL={shield:2,tank:3,brute:3},STEEL_W=16;
 function breakShield(e,vx){e.sb=1;snd('hurt');const steel=e.type!=='shield';
  G.drops=G.drops||[];G.drops.push({k:steel?'shield':'tshield',x:e.x+e.dir*10*e.s,y:e.y-30*e.s,vx:-e.dir*60+vx*.15,vy:-160,rot:0,vr:(Math.random()-.5)*10,s:e.s,life:8,a:1});
  for(let i=0;i<6;i++)G.fx.push({k:'rock',x:e.x+e.dir*12*e.s,y:e.y-30*e.s,vx:(Math.random()-.5)*160,vy:-60-Math.random()*120,r:3,t:.5,l:.5});
