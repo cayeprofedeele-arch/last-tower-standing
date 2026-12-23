@@ -1254,7 +1254,7 @@ function boom(b){
  G.fx.push({k:'ring',x:b.x,y:b.y,r:b.r,t:.3,l:.3});
  G.lights.push({x:b.x,y:b.y,r:b.r*2.2,t:.6,l:.6});
  G.shake=Math.max(G.shake,b.r>90?9:6);snd('boom');
- if(b.d>0)for(const e of G.en){if(e.dead)continue;const dd=Math.hypot(e.x-b.x,ecy(e)-b.y);if(dd<b.r+12*e.s){e.blast=b;damage(e,b.d*(1-.4*Math.min(1,dd/b.r)),true);e.blast=null}}
+ if(b.d>0)for(const e of G.en){if(e.dead)continue;const dd=Math.hypot(e.x-b.x,ecy(e)-b.y);if(dd<b.r+12*e.s){if(SHL[e.type]&&!e.sb)breakShield(e,(e.x-b.x)*3);e.blast=b;damage(e,b.d*(1-.4*Math.min(1,dd/b.r)),true);e.blast=null}}
  for(const m of G.met)if(Math.hypot(m.x-b.x,m.y-b.y)<b.r+m.r)hitMeteor(m,99);
  for(const t of G.traps)if(t.k==='barrel'&&!t.dead&&Math.abs(t.x-b.x)<b.r+12)blowBarrel(t);
 }
