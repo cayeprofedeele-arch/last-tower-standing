@@ -109,6 +109,7 @@ h1,h2,.it b,.rwc b,.btn,.tabs button,.buy,#banner b{white-space:nowrap;overflow:
 #weps button img.wi{width:46px;height:23px}.it>img.wi{width:56px;height:28px}.rwc img.wi{width:46px;height:23px}.it>img.hat{width:40px;height:40px}
 .it small{display:block;font-size:13px;color:#5a5648;line-height:1.25}
 .bs{display:flex;flex-direction:row;gap:6px;align-items:center;flex-wrap:nowrap}
+.lk .it{opacity:.55}
 .repB{display:flex!important;justify-content:space-between;align-items:center;gap:8px;width:100%;margin:8px 0 2px;min-height:40px!important;font-size:14px}.repB span{overflow:hidden;text-overflow:ellipsis}
 @media (orientation:landscape){#shop .card.two{height:min(600px,calc(100dvh - 16px))}#shop .card.two>.cB{display:flex;flex-direction:column;overflow:hidden!important}#tabBody{flex:1 1 auto;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}}
 #shop .tabs{flex:none;padding:2px 0 6px;gap:5px;justify-content:flex-start;flex-wrap:wrap}
@@ -1670,7 +1671,7 @@ function renderShop(){
  $('shP').innerHTML=medH(S.pts);
  const TOK={ups:unl('rep'),arms:true,traps:unl('mine'),abil:unl('cannon'),cas:unl('castle')};if(!TOK[G.tab]||G.tab==='ups')G.tab='arms';
  for(const b of document.querySelectorAll('#shop .tabs button')){b.hidden=!TOK[b.dataset.tab];b.classList.toggle('on',b.dataset.tab===G.tab)}
- const ic=x=>`<svg viewBox="0 0 24 24" style="width:34px;height:34px">${x}</svg>`,nxt=(L,f)=>{const n=L.find(x=>!unl(x.id));return n?row(ic(LOCK),f(n),'Se desbloquea en la oleada '+UNL[n.id]+'.',''):''};
+ const ic=x=>`<svg viewBox="0 0 24 24" style="width:34px;height:34px">${x}</svg>`,nxt=(L,f)=>L.filter(x=>!unl(x.id)).sort((a,b)=>(UNL[a.id]||0)-(UNL[b.id]||0)).map(n=>`<div class="lk">${row(ic(LOCK),f(n),'Se desbloquea en la oleada '+UNL[n.id]+'.','')}</div>`).join('');
  let H='',pre='';const SEC={ups:'Torre',cas:'Castillo',arms:'Armas',traps:'Trampas',abil:'Apoyos'};
  $('repW').innerHTML='';for(const tab of['ups',G.tab]){if(!TOK[tab])continue;let h='';
  if(tab==='ups'){
