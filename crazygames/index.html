@@ -862,14 +862,14 @@ const CAS=[
 ];
 const casCost=(c,l)=>Math.round(c.base*c.g**l);
 /* Dificultad oculta: cada mejora hace a los enemigos algo más duros, siempre menos de lo que ayuda la mejora. */
-const TH_W={hp:{dmgLv:.07,rateLv:.035,archer:.03,oil:.03,turret:.05,catapult:.04,dog:.03,moat:.03},dmg:{wall:.06,mason:.05,thorn:.03,bell:.04},n:{flag:.04}};
+const TH_W={hp:{dmgLv:.035,rateLv:.02,archer:.03,oil:.03,turret:.05,catapult:.04,dog:.03,moat:.03},dmg:{wall:.06,mason:.05,thorn:.03,bell:.04},n:{flag:.04}};
 function threat(){const c=S.cas||{},v=k=>k in c?c[k]|0:S[k]|0,f=o=>1+Object.entries(o).reduce((a,[k,w])=>a+w*v(k),0);
  const all=S.dmgLv+S.rateLv+Object.values(c).reduce((a,b)=>a+b,0);
  const ex=gearExcess();
- return{hp:f(TH_W.hp)+.02*ml('aim')+Math.min(.45,ex*.012),dmg:f(TH_W.dmg)+.02*ml('wall'),n:f(TH_W.n)+.012*all+Math.min(.6,ex*.02),ex}}
+ return{hp:f(TH_W.hp)+.02*ml('aim')+Math.min(.2,ex*.008),dmg:f(TH_W.dmg)+.02*ml('wall'),n:f(TH_W.n)+.006*all+Math.min(.25,ex*.012),ex}}
 // Dificultad oculta por llevar equipo "adelantado" para la oleada actual
 function gearExcess(){if(!S)return 0;const w=S.wave|0;let g=0;
- for(const id of (P.load||[])){const u=UNL[id]||1;g=Math.max(g,u+1.5*(wlv(id)|0))}
+ for(const id of (P.load||[])){const u=UNL[id]||1;g=Math.max(g,u)}
  let ex=Math.max(0,g-w);
  const c=S.cas||{};for(const k in c)if((c[k]|0)>0&&UNL[k]&&UNL[k]>w)ex+=(UNL[k]-w)*(c[k]|0);
  return ex}
@@ -1009,7 +1009,7 @@ function openReward(bonus,refund){G.rwB=[bonus,refund];if(!S.rwO)S.rwO=rwPool();
 const EPOOL=[['runner',1,10],['tank',3,4],['bomber',4,3],['flyer',6,3],['archer',8,2.5],['shield',7,3],['medic',14,1.5],['jumper',16,3],['ram',22,1],['necro',26,1.1],['balloon',32,1.1]];
 function pickE(w){const l=EPOOL.filter(e=>w>=e[1]).map(([t,,wt])=>[t,t==='runner'?Math.max(3,wt-w*.12):wt]);let r=Math.random()*l.reduce((a,b)=>a+b[1],0);for(const[t,wt]of l){r-=wt;if(r<=0)return t}return'runner'}
 function buildWave(w){
- const n=Math.min(220,Math.round((5+w*2.6+w*w*.012)*DF().n*threat().n)),q=[];
+ const n=Math.min(220,Math.round((5+w*2.2+w*w*.008)*DF().n*threat().n)),q=[];
  for(let i=0;i<n;i++){
   const r=Math.random();let t=pickE(w);
   if(hasMod('air')&&r<.3)t='flyer';else if(hasMod('bomb')&&r<.3)t='bomber';
@@ -1037,9 +1037,9 @@ function startWave(){
 function spawn(q,x0){
  const T=TYPES[q.t],w=S.wave,lp=loopOf(w),s=T.s;
  const D=DF();
- const gw=1.065**(Math.min(w,50)-1)*1.06**Math.max(0,w-50);
+ const gw=1.055**(Math.min(w,50)-1)*1.06**Math.max(0,w-50);
  let hp=T.hp*gw*(1+lp*.5)*D.hp;
- if(q.t==='boss')hp*=(1+Math.floor(w/10)*.25)*(w%50===0?2:1);
+ if(q.t==='boss')hp*=(1+Math.floor(w/10)*.15)*(w%50===0?2:1);
  if(hasMod('tanky'))hp*=1.3;
  const el=q.t!=='boss'&&!x0&&(w>=15||hasMod('elite'))&&q.t!=='zombie'&&Math.random()<Math.max(hasMod('elite')?.12:0,w>=15?Math.min(.3,.06+(w-15)*.008)*(D.hp>1?1.4:1):0);
  if(el)hp*=2.5;
