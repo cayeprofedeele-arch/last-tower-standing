@@ -15,4 +15,8 @@ z=os.path.join(d,'last-tower-standing-crazygames.zip')
 with zipfile.ZipFile(z,'w',zipfile.ZIP_DEFLATED) as f:
     f.write(os.path.join(d,'index.html'),'index.html');f.write(os.path.join(d,'fonts.css'),'fonts.css')
     for fn in sorted(os.listdir(os.path.join(d,'fonts'))):f.write(os.path.join(d,'fonts',fn),'fonts/'+fn)
+import shutil
+u=os.path.join(d,'subir');shutil.rmtree(u,ignore_errors=True);os.makedirs(os.path.join(u,'fonts'))
+shutil.copy(os.path.join(d,'index.html'),u);shutil.copy(os.path.join(d,'fonts.css'),u)
+for fn in os.listdir(os.path.join(d,'fonts')):shutil.copy(os.path.join(d,'fonts',fn),os.path.join(u,'fonts'))
 print('zip',os.path.getsize(z),'bytes')
