@@ -1,0 +1,7 @@
+{
+  "appId": "com.lasttowerstanding.game",
+  "appName": "Last Tower Standing",
+  "webDir": "www",
+  "ios": { "contentInset": "never", "backgroundColor": "#2b2b33" },
+  "android": { "backgroundColor": "#2b2b33" }
+}

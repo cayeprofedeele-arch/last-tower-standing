@@ -1,0 +1,15 @@
+{
+  "name": "last-tower-standing-app",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build": "python3 build.py && npx cap sync"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "^7.2.0",
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/cli": "^7.6.11",
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/ios": "^7.6.11"
+  }
+}

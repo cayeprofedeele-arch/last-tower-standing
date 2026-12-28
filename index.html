@@ -783,10 +783,22 @@ const Ads={
  async init(){
   try{
    if(window.CrazyGames&&window.CrazyGames.SDK){await window.CrazyGames.SDK.init();this.kind='crazy';try{const g=CrazyGames.SDK.game,ap=st=>{if(st&&typeof st.muteAudio==='boolean'){muted=st.muteAudio;const m=document.getElementById('mw');if(m)m.style.display=muted?'none':''}};ap(g.settings);g.addSettingsChangeListener(ap)}catch(e){}}
+   else if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.AdMob){
+    const A=Capacitor.Plugins.AdMob,C=window.APP_ADS||{};this.A=A;this.C=C;
+    try{const ci=await A.requestConsentInfo();if(ci&&ci.isConsentFormAvailable&&ci.status==='REQUIRED')await A.showConsentForm()}catch(e){}
+    try{await A.requestTrackingAuthorization()}catch(e){}
+    await A.initialize({initializeForTesting:!!C.testing});this.kind='admob';
+    const end=k=>()=>{const f=this[k];this[k]=null;if(f)f()};
+    A.addListener('onRewardedVideoAdReward',()=>{this.rwOk=true});
+    A.addListener('onRewardedVideoAdDismissed',end('rwEnd'));A.addListener('onRewardedVideoAdFailedToShow',end('rwEnd'));
+    A.addListener('interstitialAdDismissed',end('inEnd'));A.addListener('interstitialAdFailedToShow',end('inEnd'));
+    this.loadR();this.loadI()}
    else if(window.PokiSDK){await window.PokiSDK.init();this.kind='poki';try{window.PokiSDK.gameLoadingFinished()}catch(e){}}
    else if(typeof window.adBreak==='function')this.kind='h5';
   }catch(e){this.kind='demo'}
  },
+ loadR(){this.rReady=false;this.A.prepareRewardVideoAd({adId:this.C.reward,isTesting:!!this.C.testing}).then(()=>{this.rReady=true}).catch(()=>setTimeout(()=>this.loadR(),30000))},
+ loadI(){this.iReady=false;this.A.prepareInterstitial({adId:this.C.inter,isTesting:!!this.C.testing}).then(()=>{this.iReady=true}).catch(()=>setTimeout(()=>this.loadI(),30000))},
  play(on){try{
   if(this.kind==='poki')on?PokiSDK.gameplayStart():PokiSDK.gameplayStop();
   if(this.kind==='crazy')on?CrazyGames.SDK.game.gameplayStart():CrazyGames.SDK.game.gameplayStop();
@@ -795,6 +807,7 @@ const Ads={
   return new Promise(res=>{
    const prev=muted,fin=ok=>{muted=prev;res(ok)};
    try{
+    if(this.kind==='admob'){if(!this.rReady){fin(false);return}muted=true;this.rwOk=false;this.rwEnd=()=>{fin(!!this.rwOk);this.loadR()};this.A.showRewardVideoAd().catch(()=>{const f=this.rwEnd;this.rwEnd=null;if(f)f()});return}
     if(this.kind==='crazy'){muted=true;CrazyGames.SDK.ad.requestAd('rewarded',{adStarted(){},adFinished(){fin(true)},adError(){fin(false)}});return}
     if(this.kind==='poki'){muted=true;PokiSDK.rewardedBreak().then(ok=>fin(!!ok)).catch(()=>fin(false));return}
     if(this.kind==='h5'){let ok=false;muted=true;adBreak({type:'reward',name:'recompensa',beforeReward:s=>s(),adViewed:()=>{ok=true},adDismissed:()=>{},adBreakDone:()=>fin(ok)});return}
@@ -812,6 +825,7 @@ const Ads={
     let n=3;$('adN').textContent=n;show('ad');const iv=setInterval(()=>{n--;$('adN').textContent=n;if(n<=0){clearInterval(iv);h.textContent=t0;hi.textContent=t1;$('adX').hidden=false;res()}},1000);return}
    const prev=muted,fin=()=>{muted=prev;res()};muted=true;
    try{
+    if(this.kind==='admob'){if(!this.iReady){fin();return}this.inEnd=()=>{fin();this.loadI()};this.A.showInterstitial().catch(()=>{const f=this.inEnd;this.inEnd=null;if(f)f()});return}
     if(this.kind==='crazy'){CrazyGames.SDK.ad.requestAd('midgame',{adFinished:fin,adError:fin});return}
     if(this.kind==='poki'){PokiSDK.commercialBreak().then(fin,fin);return}
     if(this.kind==='h5'){adBreak({type:'next',name:'entre_oleadas',adBreakDone:fin});return}

@@ -1,0 +1,34 @@
+# Compila la app de iPhone en la nube (Codemagic) y la sube a TestFlight / App Store Connect.
+# Antes de usarlo: en Codemagic, Teams > Integrations > Developer Portal, añade tu clave
+# de App Store Connect con el nombre "codemagic_key".
+workflows:
+  ios-appstore:
+    name: iOS App Store
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: codemagic_key
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.lasttowerstanding.game
+      node: 22
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Instalar dependencias
+        script: cd app && npm ci
+      - name: Preparar el juego y sincronizar con iOS
+        script: cd app && python3 build.py && npx cap sync ios
+      - name: Firmas de Apple
+        script: xcode-project use-profiles
+      - name: Número de compilación
+        script: cd app/ios/App && agvtool new-version -all $(($BUILD_NUMBER + 1))
+      - name: Compilar la app
+        script: xcode-project build-ipa --workspace app/ios/App/App.xcworkspace --scheme App
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
