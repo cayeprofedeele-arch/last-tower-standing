@@ -773,7 +773,7 @@ const Ads={
  kind:'demo',
  async init(){
   try{
-   if(window.CrazyGames&&window.CrazyGames.SDK){await window.CrazyGames.SDK.init();this.kind='crazy'}
+   if(window.CrazyGames&&window.CrazyGames.SDK){await window.CrazyGames.SDK.init();this.kind='crazy';try{const g=CrazyGames.SDK.game,ap=st=>{if(st&&typeof st.muteAudio==='boolean'){muted=st.muteAudio;const m=document.getElementById('mw');if(m)m.style.display=muted?'none':''}};ap(g.settings);g.addSettingsChangeListener(ap)}catch(e){}}
    else if(window.PokiSDK){await window.PokiSDK.init();this.kind='poki';try{window.PokiSDK.gameLoadingFinished()}catch(e){}}
    else if(typeof window.adBreak==='function')this.kind='h5';
   }catch(e){this.kind='demo'}
