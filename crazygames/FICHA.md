@@ -9,7 +9,7 @@ Hold the last tower against endless stickman waves: aim, upgrade 13 weapons and 
 ## Description
 Your tower is the last one standing, and stickman armies are charging from both sides. Hold to shoot, drag to aim and keep them off your walls!
 
-Every weapon fires differently: arrows fly in a high arc, bullets go straight, grenades bounce and rockets explode. Learn each one's angle and become a master defender.
+Every weapon fires differently: arrows fly in a high arc, bullets go straight, grenades lob over and rockets blast whole groups. Learn each one's angle and become a master defender.
 
 **Features**
 - 13 weapons to unlock and upgrade: bow, pistol, crossbow, shotgun, SMG, grenade launcher, sniper, flamethrower, freeze ray, rocket launcher, Tesla coil, Gatling and laser
