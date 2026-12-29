@@ -5,8 +5,8 @@ src=os.path.join(d,'..','index.html')
 cg=os.path.join(d,'..','crazygames')
 s=open(src).read()
 s=s.replace('<link rel="preconnect" href="https://fonts.googleapis.com">\n','')
-# IDs de anuncios de AdMob. Ahora son los de PRUEBA de Google: cámbialos por los tuyos y pon testing:false
-ADS="<script>window.APP_ADS={testing:true,reward:'ca-app-pub-3940256099942544/1712485313',inter:'ca-app-pub-3940256099942544/4411468910'}</script>"
+# IDs de AdMob. testing:true muestra anuncios de prueba; pon testing:false solo para la versión que se envía a la App Store
+ADS="<script>window.APP_ADS={testing:true,reward:'ca-app-pub-1295168735819677/1165462024',inter:'ca-app-pub-3940256099942544/4411468910'}</script>"
 s=re.sub(r'<link href="https://fonts.googleapis.com/css2[^>]*>','<link rel="stylesheet" href="fonts.css">\n'+ADS,s)
 s=re.sub(r'<!-- Para anuncios reales.*?-->\n','',s,flags=re.S)
 s=re.sub(r"\nif\(location.search.includes\('debug'\)\)window.__g=[^\n]*",'',s)

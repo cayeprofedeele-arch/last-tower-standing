@@ -48,9 +48,9 @@
 	<true/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
-	<!-- AdMob: ID de app de PRUEBA de Google. Cámbialo por el tuyo de AdMob -->
+	<!-- AdMob: ID de la app Last Tower Standing (iOS) -->
 	<key>GADApplicationIdentifier</key>
-	<string>ca-app-pub-3940256099942544~1458002511</string>
+	<string>ca-app-pub-1295168735819677~4203735084</string>
 	<key>NSUserTrackingUsageDescription</key>
 	<string>Your data will be used to show you more relevant ads. This keeps the game free.</string>
 	<key>SKAdNetworkItems</key>
