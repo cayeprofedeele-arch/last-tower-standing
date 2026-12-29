@@ -6,7 +6,7 @@ cg=os.path.join(d,'..','crazygames')
 s=open(src).read()
 s=s.replace('<link rel="preconnect" href="https://fonts.googleapis.com">\n','')
 # IDs de AdMob. testing:true muestra anuncios de prueba; pon testing:false solo para la versión que se envía a la App Store
-ADS="<script>window.APP_ADS={testing:true,ios:{reward:'ca-app-pub-1295168735819677/1165462024',inter:'ca-app-pub-1295168735819677/2694166119'},android:{reward:'ca-app-pub-1295168735819677/7511736344',inter:'ca-app-pub-3940256099942544/1033173712'}}</script>"
+ADS="<script>window.APP_ADS={testing:true,ios:{reward:'ca-app-pub-1295168735819677/1165462024',inter:'ca-app-pub-1295168735819677/2694166119'},android:{reward:'ca-app-pub-1295168735819677/7511736344',inter:'ca-app-pub-1295168735819677/4562139373'}}</script>"
 s=re.sub(r'<link href="https://fonts.googleapis.com/css2[^>]*>','<link rel="stylesheet" href="fonts.css">\n'+ADS,s)
 s=re.sub(r'<!-- Para anuncios reales.*?-->\n','',s,flags=re.S)
 s=re.sub(r"\nif\(location.search.includes\('debug'\)\)window.__g=[^\n]*",'',s)
