@@ -34,8 +34,8 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
-        <!-- AdMob: ID de app de PRUEBA de Google. Cámbialo por el tuyo de AdMob -->
-        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/>
+        <!-- AdMob: ID de la app Last Tower Standing (Android) -->
+        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-1295168735819677~3440629397"/>
     </application>
 
     <!-- Permissions -->

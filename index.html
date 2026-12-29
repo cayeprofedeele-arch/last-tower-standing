@@ -784,7 +784,7 @@ const Ads={
   try{
    if(window.CrazyGames&&window.CrazyGames.SDK){await window.CrazyGames.SDK.init();this.kind='crazy';try{const g=CrazyGames.SDK.game,ap=st=>{if(st&&typeof st.muteAudio==='boolean'){muted=st.muteAudio;const m=document.getElementById('mw');if(m)m.style.display=muted?'none':''}};ap(g.settings);g.addSettingsChangeListener(ap)}catch(e){}}
    else if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.AdMob){
-    const A=Capacitor.Plugins.AdMob,C=window.APP_ADS||{};this.A=A;this.C=C;
+    const A=Capacitor.Plugins.AdMob,AA=window.APP_ADS||{},C=Object.assign({},AA,AA[Capacitor.getPlatform?Capacitor.getPlatform():'ios']||{});this.A=A;this.C=C;
     try{const ci=await A.requestConsentInfo();if(ci&&ci.isConsentFormAvailable&&ci.status==='REQUIRED')await A.showConsentForm()}catch(e){}
     try{await A.requestTrackingAuthorization()}catch(e){}
     await A.initialize({initializeForTesting:!!C.testing});this.kind='admob';
