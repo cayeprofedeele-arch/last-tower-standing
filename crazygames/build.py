@@ -3,7 +3,7 @@ import re,os,zipfile
 d=os.path.dirname(os.path.abspath(__file__))
 s=open(os.path.join(d,'..','index.html')).read()
 s=s.replace('<link rel="preconnect" href="https://fonts.googleapis.com">\n','')
-s=re.sub(r'<link href="https://fonts.googleapis.com/css2[^>]*>','<link rel="stylesheet" href="fonts.css">\n<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>',s)
+s=re.sub(r'<link href="https://fonts.googleapis.com/css2[^>]*>','<link rel="stylesheet" href="fonts.css">\n<script>window.SHARE_URL=\'\'</script>\n<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>',s)
 s=re.sub(r'<!-- Para anuncios reales.*?-->\n','',s,flags=re.S)
 s=re.sub(r"\nif\(location.search.includes\('debug'\)\)window.__g=[^\n]*",'',s)
 a="return /^es/i.test(l)?'es':'en'"
