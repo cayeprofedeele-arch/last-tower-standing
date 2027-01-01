@@ -1,2 +1,10 @@
 node_modules/
 www/
+
+# Claves de firma y certificados: nunca al repositorio
+*.jks
+*.keystore
+*.p12
+*.p8
+*.mobileprovision
+key.properties

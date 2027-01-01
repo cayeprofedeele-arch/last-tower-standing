@@ -423,7 +423,12 @@ function sanP(o){const f=freshP(),d=freshP(),r=Object.assign(f,o&&typeof o==='ob
  for(const k of ['seen','seenE','wl','hats','meta','ach','cp','best','daily','skins','flags'])if(!r[k]||typeof r[k]!=='object'||Array.isArray(r[k]))r[k]=d[k];
  for(const k of ['medals','coins','kills','bosses','runs'])r[k]=Math.max(0,Math.floor(+r[k]||0));r.reach=Math.max(1,Math.floor(+r.reach||1));
  for(const k of ['normal','hard','night']){r.cp[k]=Math.max(1,Math.floor(+r.cp[k]||1));r.best[k]=Math.max(0,Math.floor(+r.best[k]||0))}
- if(typeof r.daily.date!=='string')r.daily={date:'',best:0};
+ if(typeof r.daily.date!=='string'||!/^[\d-]{0,10}$/.test(r.daily.date))r.daily={date:'',best:0};r.daily.best=Math.max(0,Math.floor(+r.daily.best||0));
+ const okK=k=>/^[A-Za-z0-9_-]{1,24}$/.test(k);
+ for(const k of ['wl','meta'])r[k]=Object.fromEntries(Object.entries(r[k]).filter(([a])=>okK(a)).map(([a,v])=>[a,Math.max(0,Math.min(99,Math.floor(+v||0)))]));
+ for(const k of ['seen','seenE','ach','hats','skins','flags'])r[k]=Object.fromEntries(Object.entries(r[k]).filter(([a,v])=>okK(a)&&(typeof v==='number'||typeof v==='boolean')));
+ for(const k of ['mute','musOff','tut','tipOver','mig2'])if(r[k]!==undefined&&typeof r[k]!=='number'&&typeof r[k]!=='boolean')r[k]=d[k];
+ try{if(!HATS.some(x=>x.id===r.hat))r.hat=d.hat;if(!SKINS.some(x=>x.id===r.skin))r.skin=d.skin;if(!FLAGS.some(x=>x.id===r.flag))r.flag=d.flag}catch(e){for(const k of ['hat','skin','flag'])if(typeof r[k]!=='string'||!okK(r[k]))r[k]=d[k]}
  let ids=null;try{ids=WEAPONS.map(w=>w.id)}catch(e){}
  r.owned=(Array.isArray(r.owned)?r.owned:[]).filter(w=>typeof w==='string'&&(!ids||ids.includes(w)));if(!r.owned.includes('bow'))r.owned.unshift('bow');
  r.load=(Array.isArray(r.load)?r.load:[]).filter(w=>r.owned.includes(w)).filter((w,i,a)=>a.indexOf(w)===i).slice(0,3);if(!r.load.length)r.load=['bow'];
@@ -866,7 +871,7 @@ function freshRun(o={}){
 function fixRun(r){if(r.owned){for(const w of r.owned)if(!P.owned.includes(w))P.owned.push(w)}if(r.pts&&!P.mig2){P.coins+=r.pts|0;P.mig2=1;saveP()}P.mig2=1;r.got=r.got|0;bindRun(r);r.cas=Object.assign({wall:0,archer:0,oil:0,thorn:0,turret:0,mason:0,moat:0,catapult:0,dog:0,bell:0,flag:0},r.cas||{});r.mods=r.mods||[];r.start=r.start||1;r.bossK=r.bossK|0;r.mg=r.mg||{c:0,b:0};r.ab=Object.assign({strike:0,cannon:0,firewall:0,freezeall:0},r.ab||{});r.diff=r.diff||'normal';r.inv=Object.assign({mine:0,spikes:0,tar:0,barrel:0},r.inv||{});r.placed=r.placed||[];return r}
 function newG(sc){return{phase:'title',sc,pj:[],en:[],rag:[],fx:[],tr:[],rk:[],met:[],wx:[],lights:[],booms:[],traps:[],crates:[],queue:[],t:0,cd:0,buf:null,bufT:0,spawnT:0,gap:1,delay:0,endT:0,shake:0,aim:-1.2,earned:0,adUsed:false,crateAd:false,storm:{on:false,t:9,a:0},metT:3,crT:8,crN:1,spin:0,place:null,tab:'arms',ls:0,planes:[],bombs:[],arrows:[],abCd:{},aimAb:null,fireT:0,repN:0,iceT:0}}
 function load(d){try{const pj=d&&d.P?d.P:JSON.parse(localStorage.getItem(PKEY)||'null');if(pj)P=sanP(pj)}catch(e){try{const pj=JSON.parse(localStorage.getItem(PKEY)||'null');if(pj&&typeof pj==='object')P=Object.assign(freshP(),pj)}catch(_){}}
- try{const j=d&&(d.run||d.best)?d:JSON.parse(localStorage.getItem(KEY)||'{}');BEST=j.best|0;CHOSEN=j.diff||'normal';SAVED=j.run?fixRun(j.run):null}catch(e){}}
+ try{const j=d&&(d.run||d.best)?d:JSON.parse(localStorage.getItem(KEY)||'{}');BEST=j.best|0;CHOSEN=j.diff||'normal';const rn=j.run;SAVED=rn&&typeof rn==='object'&&!Array.isArray(rn)&&Number.isInteger(rn.wave)&&rn.wave>=1&&rn.wave<1e5&&Number.isFinite(rn.hp)&&Number.isFinite(rn.maxHp)&&rn.maxHp>0?fixRun(rn):null;if(typeof CHOSEN!=='string'||!/^(normal|hard|night)$/.test(CHOSEN))CHOSEN='normal'}catch(e){SAVED=null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({run:SAVED,best:BEST,diff:CHOSEN}))}catch(e){}}
 const commit=()=>{SAVED=JSON.parse(JSON.stringify(S));save();saveP()};
 window.claude?.hot?.snapshot?.(()=>({run:SAVED,best:BEST,P}));

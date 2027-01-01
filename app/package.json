@@ -13,5 +13,8 @@
     "@capacitor/core": "^7.6.11",
     "@capacitor/ios": "^7.6.11",
     "@capacitor/share": "^7.0.4"
+  },
+  "overrides": {
+    "tar": "^8.2.4"
   }
 }
