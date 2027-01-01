@@ -1,0 +1,8 @@
+# Avisa con una propuesta de cambio cuando una dependencia de la app tenga un fallo de seguridad o una versión nueva.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /app
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
